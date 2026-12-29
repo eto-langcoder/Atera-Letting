@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<!-- The page may load only its own files, and may not contact any other site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lettings">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3f3f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Lettings Manager</title>
+<style>
+:root{
+  --bg:#f3f3f1; --card:#fff; --line:#e2e1dc; --text:#0b0b0b; --sub:#52514e; --muted:#6f6e68; --fill:#e9e8e4;
+  --accent:#2a78d6; --accent-text:#1f62b3; --s1:#2a78d6; --s2:#eb6834; --bad:#b3261e; --warn:#8a5a00; --good:#1a7f37;
+  --bar:rgba(250,250,249,.94); --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111110; --card:#1d1d1c; --line:#343431; --text:#f0efec; --sub:#c3c2b7; --muted:#9b9a92; --fill:#2c2c2a;
+  --accent:#2f7bd6; --accent-text:#7db3f5; --s1:#3987e5; --s2:#d95926; --bad:#ff8a80; --warn:#e5b04b; --good:#5fce7f;
+  --bar:rgba(24,24,23,.94);
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:-apple-system-body;font-family:-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;text-align:inherit}
+button:active{opacity:.55}
+h1,h2,p{margin:0}
+#app{height:100%;display:flex;flex-direction:column}
+#head{padding:calc(var(--top) + 8px) 16px 8px;background:var(--bg);flex:none}
+#head .row{display:flex;align-items:center;min-height:44px;gap:8px}
+#head h1{font-size:1.75em;font-weight:700;letter-spacing:-.02em;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.15}
+#head .small h1{font-size:1.2em}
+.back{color:var(--accent-text);min-height:44px;padding-right:12px}
+.round{width:40px;height:40px;border-radius:20px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+#main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 28px}
+#tabs{flex:none;display:flex;background:var(--bar);border-top:1px solid var(--line);padding:6px 4px calc(var(--bottom) + 4px)}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);min-height:46px;justify-content:center;position:relative}
+#tabs button.on{color:var(--accent-text);font-weight:600}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;top:0;left:calc(50% + 8px);background:#c5281c;color:#fff;font-size:11px;font-weight:600;border-radius:9px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+.card{background:var(--card);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.pad{padding:14px 16px}
+.lab{color:var(--sub);font-size:.85em}
+.big{font-size:2em;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.meter{height:8px;border-radius:4px;background:var(--fill);margin:10px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--s1);border-radius:4px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tiles .card{margin:0;padding:12px 14px;width:100%;display:flex;flex-direction:column;justify-content:flex-start}
+.tiles b{display:block;font-size:1.25em;font-variant-numeric:tabular-nums;margin:2px 0;overflow-wrap:anywhere}
+.sec{font-size:.85em;font-weight:600;color:var(--sub);margin:18px 4px 8px;display:flex;justify-content:space-between;gap:10px}
+.sec span:last-child{font-variant-numeric:tabular-nums}
+.item{display:flex;width:100%;align-items:center;gap:12px;padding:11px 16px;min-height:52px;position:relative}
+.item+.item::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+.item .t{flex:1;min-width:0}
+.item .t div{overflow-wrap:anywhere}
+.item .r{text-align:right;font-variant-numeric:tabular-nums;flex:none;max-width:48%}
+.item .v{user-select:text;-webkit-user-select:text}
+.s{color:var(--sub);font-size:.85em;margin-top:1px}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.good{color:var(--good)}.link{color:var(--accent-text)}
+.chev{color:var(--muted);flex:none;width:14px!important;height:14px!important}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-bottom:12px}
+.seg button{flex:1;text-align:center;font-size:.85em;min-height:36px;border-radius:8px;color:var(--sub)}
+.seg .on{background:var(--card);color:var(--text);font-weight:600}
+.search{width:100%;border:0;border-radius:10px;background:var(--fill);padding:10px 14px;margin-bottom:4px;outline-color:var(--accent);-webkit-appearance:none;appearance:none}
+.empty{text-align:center;color:var(--sub);padding:44px 24px;line-height:1.45}
+.btn{display:block;width:100%;background:var(--accent);color:#fff;text-align:center;font-weight:600;border-radius:12px;min-height:50px;margin-bottom:12px;padding:0 14px}
+.btn.alt{background:var(--fill);color:var(--text)}
+.pair{display:flex;gap:10px}
+.legend{display:flex;gap:16px;font-size:.8em;color:var(--sub);margin:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.read{font-size:.85em;min-height:1.4em;font-variant-numeric:tabular-nums}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:.88em;margin-top:12px}
+.hb .bar{grid-column:1/3;height:8px;border-radius:0 4px 4px 0;background:var(--s1);min-width:3px}
+.kv{display:flex;justify-content:space-between;gap:14px;font-size:.87em;color:var(--sub);margin-top:3px}
+.kv span:last-child{color:var(--text);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.shade{position:fixed;left:0;right:0;top:var(--vtop,0px);height:var(--vh,100%);background:rgba(0,0,0,.4);z-index:10;display:flex;align-items:flex-end}
+.sheet{background:var(--bg);width:100%;border-radius:16px 16px 0 0;max-height:calc(100% - var(--top) - 12px);display:flex;flex-direction:column}
+.sheet .bar{display:flex;align-items:center;justify-content:space-between;padding:6px 16px;min-height:54px;flex:none}
+.sheet .bar b{text-align:center;flex:1}
+.sheet .bar button{min-height:44px;min-width:64px;color:var(--accent-text)}
+.sheet .bar button:last-child{text-align:right;font-weight:600}
+.sheet .body{overflow-y:auto;padding:4px 16px calc(var(--bottom) + 28px)}
+.f{display:block;padding:9px 16px;position:relative}
+.f+.f::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line)}
+.f span{display:block;font-size:.8em;color:var(--sub);margin-bottom:2px}
+.f input,.f select,.f textarea{width:100%;border:0;background:none;padding:3px 0;min-height:30px;outline:0;font-size:max(16px,1em);border-radius:0;-webkit-appearance:none;appearance:none;text-align:left}
+.f textarea{min-height:66px;resize:none}
+.f input::-webkit-date-and-time-value{text-align:left}
+.f:has(select)::after{content:"";position:absolute;right:18px;bottom:20px;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.f:focus-within span{color:var(--accent-text)}
+.err{color:var(--bad);padding:2px 4px 12px}
+.menu{padding:10px 12px calc(var(--bottom) + 12px);background:none}
+.menu .card{margin-bottom:10px}
+.menu .card button{width:100%;text-align:center;min-height:54px;padding:10px 16px;border-top:1px solid var(--line)}
+.menu .card button:first-of-type{border-top:0}
+.menu .msg{padding:14px 18px;text-align:center;line-height:1.4;border-bottom:1px solid var(--line)}
+.menu .msg p{color:var(--sub);font-size:.9em;margin-top:4px}
+.toast{position:fixed;left:6%;right:6%;margin:auto;width:fit-content;bottom:calc(var(--bottom) + 76px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:22px;font-size:.9em;z-index:20;text-align:center;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app"><header id="head"></header><main id="main"></main><nav id="tabs"></nav></div>
+<script src="sql-wasm.js"></script>
+<script src="store.js"></script>
+<script>
+'use strict';
+/* ---------------------------------------------------------------- connection to the data file */
+const call = async (op, data = {}) => PhoneStore(op, data);
+const q = (sql, ...args) => call('query', {sql, args});
+const one = async (sql, ...args) => { const r = (await q(sql, ...args))[0]; return r ? Object.values(r)[0] : null; };
+const run = statements => call('transaction', {statements: statements.map(([sql, ...args]) => ({sql, args}))});
+
+/* ---------------------------------------------------------------- dates, money, text */
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const utc = iso => new Date(iso + 'T00:00:00Z');
+const iso = d => d.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = utc(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const monthEnd = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+function addPeriod(start, freq, n) {                      // nth due date after start, month-end safe
+  const weeks = {'Weekly': 1, 'Fortnightly': 2, 'Four-weekly': 4}[freq];
+  if (weeks) return addDays(start, 7 * weeks * n);
+  const total = +start.slice(5, 7) - 1 + ({'Quarterly': 3, 'Annually': 12}[freq] || 1) * n;
+  const y = +start.slice(0, 4) + Math.floor(total / 12), m = ((total % 12) + 12) % 12;
+  return `${y}-${pad(m + 1)}-${pad(Math.min(+start.slice(8), monthEnd(y, m)))}`;
+}
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const day = s => s ? `${+s.slice(8, 10)} ${MON[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}` : '';
+const monthName = s => s ? `${MONTH[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}` : 'No date';
+const money = p => (p < 0 ? '-' : '') + '£' + Math.floor(Math.abs(p || 0) / 100).toLocaleString('en-GB') + '.' + pad(Math.abs(p || 0) % 100);
+const plain = p => (p < 0 ? '-' : '') + Math.floor(Math.abs(p) / 100) + '.' + pad(Math.abs(p) % 100);
+function parseMoney(s) {                                  // exact: never goes through floating point
+  const m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(s.replace(/[£,\s]/g, ''));
+  if (!m || !(m[2] || m[3])) throw new Error(`"${s}" is not a valid amount`);
+  const f = (m[3] || '').padEnd(3, '0');
+  const p = +(m[2] || 0) * 100 + +f.slice(0, 2) + (+f[2] >= 5 ? 1 : 0);
+  return m[1] && p ? -p : p;
+}
+function taxYear(t) {
+  const y = +t.slice(0, 4) - (t.slice(5) >= '04-06' ? 0 : 1);
+  return [`${y}-04-06`, `${y + 1}-04-05`];
+}
+function period(name, t = today()) {
+  const first = t.slice(0, 8) + '01', whole = f => [f, addDays(addPeriod(f, 'Monthly', 1), -1)];
+  return {'This month': () => whole(first), 'Last month': () => whole(addPeriod(first, 'Monthly', -1)),
+    'This tax year': () => taxYear(t), 'Last tax year': () => taxYear(addDays(taxYear(t)[0], -1)),
+    'All dates': () => ['0000-01-01', '9999-12-31']}[name]();
+}
+const count = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+const ESC = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
+class Safe { constructor(s) { this.s = s; } toString() { return this.s; } }
+const show = v => v instanceof Safe ? v.s : Array.isArray(v) ? v.map(show).join('')
+  : v === null || v === undefined || v === false ? '' : String(v).replace(/[&<>"']/g, c => ESC[c]);
+const h = (s, ...v) => new Safe(s.reduce((o, x, i) => o + show(v[i - 1]) + x));   // escapes every value
+const $ = s => document.querySelector(s);
+
+/* ---------------------------------------------------------------- choices and record types */
+const FREQS = ['Monthly', 'Weekly', 'Fortnightly', 'Four-weekly', 'Quarterly', 'Annually'];
+const PER_YEAR = {'Monthly': 12, 'Weekly': 52, 'Fortnightly': 26, 'Four-weekly': 13, 'Quarterly': 4, 'Annually': 1};
+const PROPERTY = "p.address||COALESCE(', '||p.postcode,'')";
+const LISTS = {
+  landlord: "SELECT id, name AS label FROM landlords ORDER BY name COLLATE NOCASE",
+  property: `SELECT p.id, ${PROPERTY} AS label FROM properties p ORDER BY p.address COLLATE NOCASE`,
+  tenant: "SELECT id, name AS label FROM tenants ORDER BY name COLLATE NOCASE",
+  tenancy: "SELECT id, tenant||' - '||property||CASE WHEN active THEN '' ELSE ' (not active)' END AS label FROM v_tenancy ORDER BY active DESC, tenant COLLATE NOCASE",
+};
+const NEEDS = {landlord: 'landlords', property: 'properties', tenant: 'tenants', tenancy: 'tenancies'};
+// field: [column, label, kind, options, required]
+const TYPES = {
+  payments: {one: 'rent payment', add: 'Record rent', fields: [
+    ['tenancy_id', 'Tenancy', 'tenancy', 0, 1], ['amount', 'Amount received (£)', 'money', 0, 1], ['pay_date', 'Date received', 'date', 'today', 1],
+    ['method', 'Method', 'choice', ['Bank transfer', 'Standing order', 'Card', 'Cash', 'Cheque', 'Housing benefit / UC', 'Other']],
+    ['reference', 'Reference', 'text'], ['notes', 'Notes', 'note']]},
+  charges: {one: 'charge', add: 'Add a charge', fields: [
+    ['tenancy_id', 'Tenancy', 'tenancy', 0, 1], ['amount', 'Amount due (£)', 'money', 0, 1], ['due_date', 'Due date', 'date', 'today', 1], ['description', 'Description', 'text']]},
+  expenses: {one: 'expense', add: 'Add an expense', fields: [
+    ['property_id', 'Property', 'property', 0, 1], ['amount', 'Amount including VAT (£)', 'money', 0, 1], ['vat', 'Of which VAT (£)', 'money'], ['exp_date', 'Date', 'date', 'today', 1],
+    ['category', 'Category', 'choice', ['Repairs & maintenance', 'Gas / electrical safety', 'Cleaning', 'Gardening', 'Insurance', 'Service charge / ground rent', 'Utilities', 'Council tax', 'Legal & professional', 'Advertising / letting fee', 'Inventory / check-out', 'Furnishings', 'Licence fees', 'Other']],
+    ['supplier', 'Supplier or contractor', 'text'], ['description', 'Description', 'text'], ['invoice_ref', 'Invoice reference', 'text']]},
+  payouts: {one: 'landlord payout', add: 'Record a payout', fields: [
+    ['landlord_id', 'Landlord', 'landlord', 0, 1], ['amount', 'Amount paid (£)', 'money', 0, 1], ['pay_date', 'Date paid', 'date', 'today', 1], ['reference', 'Reference', 'text'], ['notes', 'Notes', 'note']]},
+  tenancies: {one: 'tenancy', add: 'Add a tenancy', fields: [
+    ['property_id', 'Property', 'property', 0, 1], ['tenant_id', 'Lead tenant', 'tenant', 0, 1], ['start_date', 'Start date', 'date', 'today', 1], ['end_date', 'End date (blank if ongoing)', 'date'],
+    ['rent', 'Rent (£)', 'money', 0, 1], ['frequency', 'Rent is paid', 'choice', FREQS], ['deposit', 'Deposit (£)', 'money'],
+    ['deposit_scheme', 'Deposit scheme', 'choice', ['', 'DPS', 'TDS', 'mydeposits', 'Other']], ['deposit_ref', 'Deposit reference', 'text'], ['deposit_protected', 'Deposit protected on', 'date'], ['notes', 'Notes', 'note']]},
+  properties: {one: 'property', add: 'Add a property', fields: [
+    ['landlord_id', 'Landlord', 'landlord', 0, 1], ['address', 'Address', 'text', 0, 1], ['postcode', 'Postcode', 'text'],
+    ['ptype', 'Type', 'choice', ['House', 'Flat', 'Bungalow', 'HMO', 'Room', 'Commercial', 'Other']], ['bedrooms', 'Bedrooms', 'int'], ['notes', 'Notes', 'note']]},
+  landlords: {one: 'landlord', add: 'Add a landlord', fields: [
+    ['name', 'Name', 'text', 0, 1], ['phone', 'Phone', 'tel'], ['email', 'Email', 'email'], ['address', 'Address', 'text'], ['fee_pct', 'Management fee (%)', 'num', '10', 1], ['notes', 'Notes', 'note']]},
+  tenants: {one: 'tenant', add: 'Add a tenant', fields: [
+    ['name', 'Name', 'text', 0, 1], ['phone', 'Phone', 'tel'], ['email', 'Email', 'email'], ['notes', 'Notes', 'note']]},
+  compliance: {one: 'certificate', add: 'Add a certificate', fields: [
+    ['property_id', 'Property', 'property', 0, 1],
+    ['ctype', 'Type', 'choice', ['Gas Safety (CP12)', 'EICR (electrical)', 'EPC', 'Smoke / CO alarm check', 'Legionella assessment', 'PAT testing', 'Fire risk assessment', 'HMO licence', 'Selective licence', 'Landlord insurance', 'Right to Rent check', 'Other']],
+    ['issued', 'Issued', 'date'], ['expires', 'Expires', 'date'], ['reference', 'Reference', 'text'], ['notes', 'Notes', 'note']]},
+  jobs: {one: 'maintenance job', add: 'Report a job', fields: [
+    ['property_id', 'Property', 'property', 0, 1], ['description', 'What needs doing', 'text', 0, 1], ['priority', 'Priority', 'choice', ['Normal', 'Urgent', 'Low']],
+    ['status', 'Status', 'choice', ['Open', 'Quoted', 'In progress', 'Completed']], ['reported', 'Reported', 'date', 'today', 1], ['contractor', 'Contractor', 'text'], ['completed', 'Completed on', 'date'], ['notes', 'Notes', 'note']]},
+};
+
+/* ---------------------------------------------------------------- saving */
+const setting = async (key, other) => (await one('SELECT value FROM settings WHERE key=?', key)) ?? other;
+const setSetting = (key, value) => run([['INSERT OR REPLACE INTO settings VALUES(?,?)', key, String(value)]]);
+
+async function feeFor(tenancy, amount) {                  // management fee and VAT at the landlord's current rate
+  const pct = await one('SELECT l.fee_pct FROM tenancies t JOIN properties p ON p.id=t.property_id JOIN landlords l ON l.id=p.landlord_id WHERE t.id=?', tenancy);
+  const fee = Math.round(amount * pct / 100);
+  return {fee, fee_vat: Math.round(fee * +(await setting('fee_vat_pct', '20')) / 100)};
+}
+
+/* Creates the rent due up to today for every tenancy (or one). Safe to run repeatedly. */
+async function generateCharges(id = null) {
+  const t = today(), out = [];
+  for (const r of await q(`SELECT t.id, t.start_date, t.end_date, t.rent, t.frequency,
+      (SELECT MAX(due_date) FROM charges c WHERE c.tenancy_id=t.id AND c.auto=1) AS last FROM tenancies t WHERE ? IS NULL OR t.id=?`, id, id)) {
+    const limit = r.end_date && r.end_date < t ? r.end_date : t;
+    for (let n = 0, d; (d = addPeriod(r.start_date, r.frequency, n)) <= limit; n++)
+      if (!r.last || d > r.last) out.push(["INSERT OR IGNORE INTO charges(tenancy_id,due_date,amount,description,auto) VALUES(?,?,?,'Rent due',1)", r.id, d, r.rent]);
+  }
+  if (out.length) await run(out);
+}
+
+async function save(table, values, id, old) {
+  const v = {...values}, first = [];
+  if (table === 'payments' && (!old || old.amount !== v.amount || old.tenancy_id !== v.tenancy_id))
+    Object.assign(v, await feeFor(v.tenancy_id, v.amount));
+  if (table === 'tenancies' && old) {
+    if (old.start_date !== v.start_date || old.frequency !== v.frequency) {
+      const pick = await ask('Rebuild the rent due?', 'The start date or payment frequency changed. Rebuilding replaces this tenancy\'s automatic rent charges, all at the rent shown on the form.', ['Rebuild rent due', 'Keep existing charges']);
+      if (pick === null) return null;
+      if (pick === 0) first.push(['DELETE FROM charges WHERE tenancy_id=? AND auto=1', id]);
+    }
+    if (v.end_date) first.push(['DELETE FROM charges WHERE tenancy_id=? AND auto=1 AND due_date>?', id, v.end_date]);
+  }
+  const cols = Object.keys(v), vals = Object.values(v);
+  const made = await run([...first, id
+    ? [`UPDATE ${table} SET ${cols.map(c => c + '=?').join(',')} WHERE id=?`, ...vals, id]
+    : [`INSERT INTO ${table}(${cols.join(',')}) VALUES(${cols.map(() => '?').join(',')})`, ...vals]]);
+  if (table === 'tenancies') await generateCharges(id || made);
+  return id || made;
+}
+
+async function remove(table, id) {
+  const steps = [[`DELETE FROM ${table} WHERE id=?`, id]];
+  if (table === 'tenancies') steps.unshift(['DELETE FROM charges WHERE tenancy_id=? AND auto=1', id]);
+  try { await run(steps); } catch (e) {
+    throw /FOREIGN KEY/i.test(e.message) ? new Error(`This ${TYPES[table].one} has other records attached, such as tenancies or payments. Delete or move those first.`) : e;
+  }
+}
+
+/* ---------------------------------------------------------------- pop-ups */
+function overlay(html) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div');
+  el.className = 'shade';
+  el.innerHTML = html.s;
+  document.body.append(el);
+  return el;
+}
+/* Returns the index chosen, or null if cancelled. An option starting with "!" is destructive. */
+const ask = (title, text, options) => new Promise(done => {
+  const el = overlay(h`<div class="sheet menu" role="dialog"><div class="card">${title && h`<div class="msg"><b>${title}</b>${text && h`<p>${text}</p>`}</div>`}
+    ${options.map((o, i) => h`<button data-i="${i}" class="${o[0] === '!' ? 'bad' : 'link'}">${o.replace(/^!/, '')}</button>`)}</div>
+    <div class="card"><button data-i="x" class="link"><b>Cancel</b></button></div></div>`);
+  el.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b && e.target !== el) return;
+    el.remove();
+    done(b && b.dataset.i !== 'x' ? +b.dataset.i : null);
+  };
+});
+function toast(text) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.setAttribute('role', 'status');
+  el.textContent = text;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2600);
+}
+const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e.message); } };
+
+/* ---------------------------------------------------------------- forms */
+async function form(title, fields, values, onSave, extra) {
+  const parts = [];
+  for (const [col, label, kind, opt, req] of fields) {
+    let v = values[col] ?? null, input;
+    if (LISTS[kind]) {
+      const rows = await q(LISTS[kind]);
+      input = h`<select name="${col}"><option value="">Choose…</option>${rows.map(r => h`<option value="${r.id}"${r.id === v ? h` selected` : ''}>${r.label}</option>`)}</select>`;
+    } else if (kind === 'choice') {
+      const all = v !== null && !opt.includes(v) ? [v, ...opt] : opt;
+      input = h`<select name="${col}">${all.map(o => h`<option value="${o}"${o === v ? h` selected` : ''}>${o || 'None'}</option>`)}</select>`;
+    } else if (kind === 'note') {
+      input = h`<textarea name="${col}">${v}</textarea>`;
+    } else {
+      if (v === null && !values.id && opt) v = opt === 'today' ? today() : opt;
+      if (kind === 'money' && v !== null) v = v === 0 && !req ? '' : plain(v);
+      const attrs = {date: 'type="date"', money: 'inputmode="decimal" placeholder="0.00"', num: 'inputmode="decimal"', int: 'inputmode="numeric"',
+        tel: 'type="tel"', email: 'type="email" autocapitalize="off"'}[kind] || 'type="text"';
+      input = h`<input name="${col}" ${new Safe(attrs)} autocomplete="off" value="${v}">`;
+    }
+    parts.push(h`<label class="f"><span>${label}${req ? '' : ' (optional)'}</span>${input}</label>`);
+  }
+  const el = overlay(h`<div class="sheet" role="dialog"><div class="bar"><button data-x>Cancel</button><b>${title}</b><button data-ok>Save</button></div>
+    <div class="body"><p class="err" role="alert" hidden></p><div class="card">${parts}</div>${extra && h`<button class="btn alt bad" data-extra>${extra.label}</button>`}</div></div>`);
+  const get = n => el.querySelector(`[name="${n}"]`), err = el.querySelector('.err');
+  const fail = m => { err.textContent = m; err.hidden = false; el.querySelector('.body').scrollTop = 0; };
+  let busy = false;
+  const once = fn => async () => {
+    if (busy) return;
+    busy = true;
+    try { if (await fn() !== false) el.remove(); } catch (e) { fail(e.message); }
+    busy = false;
+  };
+  el.querySelector('[data-x]').onclick = () => el.remove();
+  if (extra) el.querySelector('[data-extra]').onclick = once(extra.run);
+  el.querySelector('[data-ok]').onclick = once(async () => {
+    const out = {};
+    for (const [col, label, kind, , req] of fields) {
+      const raw = get(col).value.trim();
+      if (req && !raw) throw new Error(`${label.replace(/ \(.*/, '')} is needed.`);
+      if (LISTS[kind]) out[col] = +raw;
+      else if (kind === 'money') out[col] = raw ? parseMoney(raw) : 0;
+      else if (kind === 'num' || kind === 'int') {
+        out[col] = raw ? +raw : null;
+        if (raw && !(out[col] >= 0) || kind === 'int' && raw && !Number.isInteger(out[col])) throw new Error(`"${raw}" is not a valid number.`);
+      } else out[col] = raw || null;
+    }
+    return onSave(out);
+  });
+  return {el, get};
+}
+
+/* Opens the add or edit form for any record type. */
+async function edit(table, id, preset = {}) {
+  const type = TYPES[table];
+  if (!id) for (const f of type.fields) if (NEEDS[f[2]] && !(await one(`SELECT COUNT(*) FROM ${NEEDS[f[2]]}`))) {
+    const need = NEEDS[f[2]];
+    if (await ask(`Add a ${TYPES[need].one} first`, `Each ${type.one} belongs to a ${TYPES[need].one}, and you have none yet.`, [TYPES[need].add]) === 0) edit(need);
+    return;
+  }
+  const old = id ? (await q(`SELECT * FROM ${table} WHERE id=?`, id))[0] : null;
+  if (id && !old) return;
+  const auto = table === 'charges' && old && old.auto;
+  const f = await form(id ? `Edit ${type.one}` : type.add, type.fields, old || preset, async v => {
+    if ('amount' in v && !v.amount && table !== 'charges') throw new Error('Amount cannot be zero.');
+    if (table === 'expenses' && Math.abs(v.vat) > Math.abs(v.amount)) throw new Error('VAT cannot be more than the total amount.');
+    if (table === 'tenancies' && v.end_date && v.end_date < v.start_date) throw new Error('The end date is before the start date.');
+    if (table === 'compliance' && v.issued && v.expires && v.expires < v.issued) throw new Error('The expiry date is before the issue date.');
+    if (table === 'jobs' && v.status === 'Completed' && !v.completed) v.completed = today();
+    if (await save(table, v, id, old) === null) return false;
+    toast('Saved');
+    await render();
+  }, id && {
+    label: auto ? 'Waive this charge' : `Delete ${type.one}`,
+    run: async () => {
+      // An automatic charge would simply be created again, so it is set to zero instead.
+      const pick = await ask(auto ? 'Waive this charge?' : `Delete this ${type.one}?`, auto ? 'It stays on record with an amount of £0.00.' : 'This cannot be undone.', [auto ? 'Waive charge' : '!Delete']);
+      if (pick !== 0) return false;
+      if (auto) await run([["UPDATE charges SET amount=0, description='Rent waived' WHERE id=?", id]]);
+      else await remove(table, id);
+      toast(auto ? 'Charge waived' : 'Deleted');
+      const top = stack[stack.length - 1];
+      if (top.table === table && top.id === id) stack.pop();
+      await render();
+    }});
+  if (table === 'payments' && !id) {                      // fill in the usual rent for the chosen tenancy
+    let filled = f.get('amount').value;
+    f.get('tenancy_id').onchange = async e => {
+      const rent = e.target.value && await one('SELECT rent FROM tenancies WHERE id=?', +e.target.value);
+      if (rent && f.get('amount').value === filled) f.get('amount').value = filled = plain(rent);
+    };
+  }
+}
+
+/* ---------------------------------------------------------------- shared pieces */
+const ICON = {
+  home: 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5', money: 'M3 6h18v12H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5M6.5 12h.01M17.5 12h.01',
+  props: 'M4 21V4h10v17M14 9h6v12M2.5 21h19M7.5 8h3M7.5 12h3M7.5 16h3', todo: 'M9 6h12M9 12h12M9 18h12M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2',
+  more: 'M5 12h.01M12 12h.01M19 12h.01', plus: 'M12 5v14M5 12h14', chev: 'M8 4l8 8-8 8'};
+const icon = (n, c = '') => h`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const chev = icon('chev', 'chev');
+const card = items => h`<div class="card">${items}</div>`;
+const empty = text => h`<div class="empty">${text}</div>`;
+const item = (act, title, sub, right, rsub, tone = '') => h`<button class="item" data-act="${act}"><div class="t"><div>${title}</div>${sub && h`<div class="s">${sub}</div>`}</div>
+  ${right !== undefined && right !== '' && h`<div class="r"><div class="${tone}">${right}</div>${rsub && h`<div class="s">${rsub}</div>`}</div>`}${chev}</button>`;
+const fact = (label, value, tone = '') => value === null || value === '' || value === undefined ? ''
+  : h`<div class="item"><div class="t s">${label}</div><div class="r v ${tone}">${value}</div></div>`;
+const contact = (phone, email) => {
+  const n = (phone || '').replace(/[^\d+]/g, '');
+  return h`${n && h`<div class="pair"><button class="btn alt link" data-act="link:tel:${n}">Call</button><button class="btn alt link" data-act="link:sms:${n}">Text</button>${email && h`<button class="btn alt link" data-act="link:mailto:${email}">Email</button>`}</div>`}
+    ${!n && email && h`<button class="btn alt link" data-act="link:mailto:${email}">Email</button>`}`;
+};
+const arrears = n => n > 0 ? [`${money(n)} behind`, 'bad'] : n < 0 ? [`${money(-n)} in credit`, 'good'] : ['Up to date', 'good'];
+
+/* ---------------------------------------------------------------- dashboard */
+async function summary() {
+  const t = today(), [a, b] = period('This month');
+  const sum = async (sql, ...x) => (await one(sql, ...x)) || 0;
+  const behind = (await q('SELECT COALESCE(SUM(charged-paid),0) AS total, COUNT(*) AS n FROM v_tenancy WHERE charged>paid'))[0];
+  const held = (await q('SELECT COALESCE(SUM(balance),0) AS total, COALESCE(SUM(balance>0),0) AS n FROM v_landlord_balance'))[0];
+  return {behind, held,
+    due: await sum('SELECT SUM(amount) FROM charges WHERE due_date BETWEEN ? AND ?', a, b),
+    received: await sum('SELECT SUM(amount) FROM payments WHERE pay_date BETWEEN ? AND ?', a, b),
+    expenses: await sum('SELECT SUM(amount) FROM expenses WHERE exp_date BETWEEN ? AND ?', a, b),
+    fees: await sum('SELECT SUM(fee) FROM payments WHERE pay_date BETWEEN ? AND ?', a, b),
+    feesYear: await sum('SELECT SUM(fee) FROM payments WHERE pay_date>=?', taxYear(t)[0]),
+    let: await sum('SELECT COUNT(DISTINCT property_id) FROM v_tenancy WHERE active'),
+    total: await sum('SELECT COUNT(*) FROM properties')};
+}
+async function months() {
+  const start = addPeriod(today().slice(0, 8) + '01', 'Monthly', -11);
+  const by = async (table, col) => Object.fromEntries((await q(`SELECT substr(${col},1,7) AS m, SUM(amount) AS n FROM ${table} WHERE ${col}>=? GROUP BY 1`, start)).map(r => [r.m, r.n]));
+  const due = await by('charges', 'due_date'), rec = await by('payments', 'pay_date');
+  return [...Array(12)].map((_, i) => { const m = addPeriod(start, 'Monthly', i); return {m, due: due[m.slice(0, 7)] || 0, rec: rec[m.slice(0, 7)] || 0}; });
+}
+/* [issue, place, detail, tone, where to go] */
+async function alerts() {
+  const t = today(), out = [];
+  for (const r of await q('SELECT id, property, tenant, charged-paid AS owed FROM v_tenancy WHERE charged>paid ORDER BY owed DESC'))
+    out.push(['Rent arrears', r.property, `${r.tenant} owes ${money(r.owed)}`, 'bad', `open:tenancies:${r.id}`]);
+  for (const r of await q(`SELECT c.id, p.address, c.ctype, c.expires FROM compliance c JOIN properties p ON p.id=c.property_id WHERE c.expires<=? AND NOT EXISTS
+      (SELECT 1 FROM compliance n WHERE n.property_id=c.property_id AND n.ctype=c.ctype AND n.expires>c.expires) ORDER BY c.expires`, addDays(t, 60)))
+    out.push([r.expires < t ? 'Certificate expired' : 'Certificate due soon', r.address, `${r.ctype}, ${r.expires < t ? 'expired' : 'expires'} ${day(r.expires)}`, r.expires < t ? 'bad' : 'warn', `edit:compliance:${r.id}`]);
+  for (const r of await q('SELECT v.id, v.property, v.tenant, t.start_date FROM tenancies t JOIN v_tenancy v ON v.id=t.id WHERE v.active AND t.deposit>0 AND t.deposit_protected IS NULL'))
+    out.push(['Deposit not protected', r.property, `${r.tenant}, tenancy began ${day(r.start_date)}. Protect within 30 days of receiving it.`, 'bad', `open:tenancies:${r.id}`]);
+  for (const r of await q('SELECT v.id, v.property, v.tenant, t.end_date FROM tenancies t JOIN v_tenancy v ON v.id=t.id WHERE t.end_date BETWEEN ? AND ? ORDER BY t.end_date', t, addDays(t, 90)))
+    out.push(['Tenancy ending', r.property, `${r.tenant}, ends ${day(r.end_date)}`, 'warn', `open:tenancies:${r.id}`]);
+  for (const r of await q(`SELECT j.id, p.address, j.description, j.priority, j.reported FROM jobs j JOIN properties p ON p.id=j.property_id WHERE COALESCE(j.status,'')<>'Completed' ORDER BY j.priority='Urgent' DESC, j.reported`))
+    out.push([r.priority === 'Urgent' ? 'Urgent repair' : 'Repair', r.address, `${r.description}, reported ${day(r.reported)}`, r.priority === 'Urgent' ? 'bad' : '', `edit:jobs:${r.id}`]);
+  for (const r of await q('SELECT l.id, l.name, v.balance FROM v_landlord_balance v JOIN landlords l ON l.id=v.id WHERE v.balance<0'))
+    out.push(['Landlord overdrawn', r.name, `Owes you ${money(-r.balance)}`, 'bad', `open:landlords:${r.id}`]);
+  return out;
+}
+function monthChart(data) {
+  const peak = Math.max(...data.map(d => Math.max(d.due, d.rec)));
+  if (!(peak > 0)) return empty('No rent recorded yet.');
+  const e = 10 ** Math.floor(Math.log10(peak / 100)), top = [1, 1.5, 2, 3, 4, 5, 6, 8, 10].map(m => m * e).find(m => peak / 100 <= m) * 100;
+  const W = 330, H = 150, L = 38, B = 128, T = 8, gw = (W - L) / 12, bw = 8.5, y = v => B - (B - T) * v / top;
+  const bar = (x, v, c) => { const t = y(Math.max(v, 0)); return B - t < 1 ? '' : h`<path fill="var(--${c})" d="M${x} ${B}V${t + 2.5}q0-2.5 2.5-2.5h${bw - 5}q2.5 0 2.5 2.5V${B}z"/>`; };
+  const short = p => p >= 100000 ? `£${+(p / 100000).toFixed(2)}k` : `£${p / 100}`;
+  return h`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Rent due and received for the last 12 months" style="display:block">
+    ${[0, .5, 1].map(f => h`<line x1="${L}" x2="${W}" y1="${y(top * f)}" y2="${y(top * f)}" stroke="var(--${f ? 'line' : 'muted'})"/><text x="${L - 6}" y="${y(top * f) + 3.5}" text-anchor="end" font-size="10" fill="var(--muted)">${short(top * f)}</text>`)}
+    ${data.map((d, i) => h`<g data-act="month:${i}"><rect x="${L + gw * i}" y="0" width="${gw}" height="${H}" fill="transparent"/>${bar(L + gw * i + gw / 2 - bw - 1, d.due, 's1')}${bar(L + gw * i + gw / 2 + 1, d.rec, 's2')}
+      <text x="${L + gw * (i + .5)}" y="${B + 15}" text-anchor="middle" font-size="10" fill="var(--muted)">${MON[+d.m.slice(5, 7) - 1]}</text></g>`)}</svg>`;
+}
+const monthText = d => `${monthName(d.m)}: ${money(d.due)} due, ${money(d.rec)} received`;
+let chart = [];
+
+async function homeScreen() {
+  if (!(await one('SELECT (SELECT COUNT(*) FROM landlords)+(SELECT COUNT(*) FROM tenants)')))
+    return {title: 'Welcome', body: h`<div class="card pad"><b>Bring your records across from the Mac</b><p class="s" style="margin:6px 0 14px;line-height:1.45">On the Mac, choose File, then Back up database. AirDrop that file to this iPhone, save it to Files, then import it here.</p>
+      <button class="btn" data-act="import" style="margin:0">Import from the Mac app</button></div>
+      <button class="btn alt" data-act="edit:landlords:">Start fresh: add a landlord</button><button class="btn alt" data-act="demo">Try it with sample data</button>`};
+  const s = await summary(), a = await alerts(), last = await setting('last_backup', null);
+  chart = await months();
+  const cats = await q('SELECT COALESCE(category,\'Uncategorised\') AS c, SUM(amount) AS n FROM expenses WHERE exp_date>=? GROUP BY 1 ORDER BY 2 DESC', chart[0].m);
+  const shown = cats.length > 6 ? [...cats.slice(0, 5), {c: 'Everything else', n: cats.slice(5).reduce((x, r) => x + r.n, 0)}] : cats;
+  const tile = (act, label, value, note, tone = '') => h`<button class="card" data-act="${act}"><span class="lab">${label}</span><b>${value}</b><span class="s ${tone}">${note}</span></button>`;
+  return {title: 'Dashboard', sub: await setting('agency', ''), add: 'quick', body: h`
+    <button class="card pad" data-act="tab:money" style="width:100%"><div class="lab">Rent received in ${MONTH[+today().slice(5, 7) - 1]}</div><div class="big">${money(s.received)}</div>
+      ${s.due > 0 ? h`<div class="meter"><i style="width:${Math.max(0, Math.min(100, s.received / s.due * 100))}%"></i></div><div class="s">${Math.floor(s.received * 100 / s.due)}% of the ${money(s.due)} due so far this month</div>` : h`<div class="s">No rent has fallen due yet this month</div>`}</button>
+    <div class="tiles">${tile('report:arrears', 'Rent arrears', money(s.behind.total), s.behind.n ? count(s.behind.n, 'tenancy', 'tenancies') + ' behind' : 'Nobody is behind', s.behind.n ? 'bad' : 'good')}
+      ${tile('list:props:landlords', 'Held for landlords', money(s.held.total), count(s.held.n, 'landlord', 'landlords') + ' to pay')}
+      ${tile('report:fees', 'Your fees this month', money(s.fees), `${money(s.feesYear)} this tax year, ex VAT`)}
+      ${tile('list:props:properties', 'Properties let', `${s.let} of ${s.total}`, s.total > s.let ? `${s.total - s.let} vacant` : 'Fully let', s.total > s.let ? 'warn' : 'good')}</div>
+    ${(!last || last < addDays(today(), -7)) && h`<button class="card item" data-act="backup"><div class="t"><div>${last ? 'Time for a backup' : 'Make your first backup'}</div><div class="s">${last ? `Last one was ${day(last)}.` : 'Your records are only on this phone.'} Tap to save a copy somewhere safe.</div></div>${chev}</button>`}
+    <div class="sec"><span>Needs attention</span><span>${a.length || ''}</span></div>
+    ${a.length ? h`${card(a.slice(0, 5).map(r => alertRow(r)))}${a.length > 5 && h`<button class="btn alt" data-act="push:alerts">See all ${a.length}</button>`}` : card(h`<div class="pad s">All clear. Nothing needs chasing today.</div>`)}
+    <div class="sec"><span>Rent due and received, last 12 months</span></div>
+    <div class="card pad"><div class="read" id="read">${monthText(chart[11])}</div><div class="legend"><span><i style="background:var(--s1)"></i>Due</span><span><i style="background:var(--s2)"></i>Received</span></div>${monthChart(chart)}</div>
+    <div class="sec"><span>Expenses, last 12 months</span><span>${money(cats.reduce((x, r) => x + r.n, 0))}</span></div>
+    <div class="card pad" style="padding-top:4px">${shown.length ? shown.map(r => h`<div class="hb"><span>${r.c}</span><span>${money(r.n)}</span><div class="bar" style="width:${Math.max(0, r.n / shown.reduce((m, x) => Math.max(m, x.n), 1) * 100)}%"></div></div>`) : h`<p class="s" style="padding-top:10px">None recorded.</p>`}</div>`};
+}
+const alertRow = ([issue, place, detail, tone, go]) => h`<button class="item" data-act="${go}"><div class="t"><div class="${tone}">${issue}</div><div>${place}</div><div class="s">${detail}</div></div>${chev}</button>`;
+
+/* ---------------------------------------------------------------- lists */
+const CERT = `CASE WHEN EXISTS(SELECT 1 FROM compliance n WHERE n.property_id=c.property_id AND n.ctype=c.ctype AND n.expires>c.expires) THEN 'Replaced'
+  WHEN c.expires IS NULL THEN 'No expiry' WHEN c.expires<date('now','localtime') THEN 'Expired' WHEN c.expires<=date('now','localtime','+60 days') THEN 'Due soon' ELSE 'Valid' END`;
+const VIEWS = {
+  payments: {label: 'Received', find: 'title, sub, ref', sql: `SELECT m.id, v.tenant AS title, v.property AS sub, m.amount AS n, m.pay_date AS d, m.method AS x, COALESCE(m.reference,'') AS ref FROM payments m JOIN v_names v ON v.id=m.tenancy_id`,
+    row: r => item(`edit:payments:${r.id}`, r.title, r.sub, money(r.n), day(r.d))},
+  charges: {label: 'Due', sql: `SELECT c.id, v.tenant AS title, v.property AS sub, c.amount AS n, c.due_date AS d, c.description AS x FROM charges c JOIN v_names v ON v.id=c.tenancy_id`,
+    row: r => item(`edit:charges:${r.id}`, r.title, [r.x !== 'Rent due' && r.x, r.sub].filter(Boolean).join(', '), money(r.n), day(r.d))},
+  expenses: {label: 'Expenses', sql: `SELECT e.id, COALESCE(e.description, e.category, 'Expense') AS title, p.address AS sub, e.amount AS n, e.exp_date AS d, COALESCE(e.supplier,'')||' '||COALESCE(e.category,'') AS x FROM expenses e JOIN properties p ON p.id=e.property_id`,
+    row: r => item(`edit:expenses:${r.id}`, r.title, r.sub, money(r.n), day(r.d))},
+  payouts: {label: 'Payouts', sql: `SELECT o.id, l.name AS title, COALESCE(o.reference,'') AS sub, o.amount AS n, o.pay_date AS d, '' AS x FROM payouts o JOIN landlords l ON l.id=o.landlord_id`,
+    row: r => item(`edit:payouts:${r.id}`, r.title, r.sub, money(r.n), day(r.d))},
+  properties: {label: 'Properties', sql: `SELECT p.id, p.address AS title, COALESCE(p.postcode,'') AS sub, l.name AS x, (SELECT v.tenant FROM v_names v JOIN tenancies t ON t.id=v.id WHERE v.property_id=p.id AND t.start_date<=date('now','localtime') AND (t.end_date IS NULL OR t.end_date>=date('now','localtime')) ORDER BY t.start_date DESC LIMIT 1) AS tenant FROM properties p JOIN landlords l ON l.id=p.landlord_id`,
+    order: 'title COLLATE NOCASE', row: r => item(`open:properties:${r.id}`, r.title, [r.sub, r.x].filter(Boolean).join(', '), r.tenant ? 'Let' : 'Vacant', '', r.tenant ? 'good' : 'warn')},
+  tenancies: {label: 'Tenancies', sql: `SELECT v.id, v.tenant AS title, v.property AS sub, v.charged-v.paid AS n, v.active, CASE WHEN v.active THEN '' WHEN t.start_date>date('now','localtime') THEN 'Starts '||t.start_date ELSE 'Ended' END AS x, t.start_date AS s FROM v_tenancy v JOIN tenancies t ON t.id=v.id`,
+    order: 'active DESC, n DESC, title COLLATE NOCASE', row: r => { const [a, tone] = arrears(r.n); return item(`open:tenancies:${r.id}`, r.title, r.sub, a, r.active ? '' : r.x === 'Ended' ? 'Ended' : `Starts ${day(r.s)}`, tone); }},
+  landlords: {label: 'Landlords', sql: `SELECT l.id, l.name AS title, COALESCE(l.phone,'') AS x, (SELECT COUNT(*) FROM properties p WHERE p.landlord_id=l.id) AS props, v.balance AS n, COALESCE(l.email,'') AS sub FROM landlords l JOIN v_landlord_balance v ON v.id=l.id`,
+    order: 'title COLLATE NOCASE', row: r => item(`open:landlords:${r.id}`, r.title, count(r.props, 'property', 'properties'), money(r.n), r.n < 0 ? 'overdrawn' : 'held', r.n < 0 ? 'bad' : '')},
+  tenants: {label: 'Tenants', sql: `SELECT t.id, t.name AS title, COALESCE(t.phone,'') AS sub, COALESCE((SELECT v.property FROM v_names v JOIN tenancies y ON y.id=v.id WHERE y.tenant_id=t.id AND (y.end_date IS NULL OR y.end_date>=date('now','localtime')) LIMIT 1),'') AS x FROM tenants t`,
+    order: 'title COLLATE NOCASE', row: r => item(`open:tenants:${r.id}`, r.title, r.x || 'No current tenancy')},
+  jobs: {label: 'Maintenance', sql: `SELECT j.id, j.description AS title, p.address AS sub, COALESCE(j.status,'Open') AS x, j.priority AS pr, j.reported AS d FROM jobs j JOIN properties p ON p.id=j.property_id`,
+    order: "x='Completed', pr='Urgent' DESC, d DESC", row: r => item(`edit:jobs:${r.id}`, r.title, r.sub, r.pr === 'Urgent' && r.x !== 'Completed' ? `Urgent, ${r.x.toLowerCase()}` : r.x, day(r.d), r.x === 'Completed' ? 'good' : r.pr === 'Urgent' ? 'bad' : '')},
+  compliance: {label: 'Certificates', sql: `SELECT c.id, c.ctype AS title, p.address AS sub, c.expires AS d, ${CERT} AS x FROM compliance c JOIN properties p ON p.id=c.property_id`,
+    order: "x='Replaced', d IS NULL, d", row: r => item(`edit:compliance:${r.id}`, r.title, r.sub, r.x, r.d ? day(r.d) : '', {Expired: 'bad', 'Due soon': 'warn', Valid: 'good'}[r.x])},
+};
+/* Tenant and property names only: much quicker than v_tenancy, which also totals the money. */
+const NAMES = `WITH v_names AS (SELECT t.id, t.property_id, ${PROPERTY} AS property, n.name AS tenant FROM tenancies t JOIN properties p ON p.id=t.property_id JOIN tenants n ON n.id=t.tenant_id) `;
+const MONEY = ['payments', 'charges', 'expenses', 'payouts'];
+const GROUPS = {money: ['Money', MONEY], props: ['Portfolio', ['properties', 'tenancies', 'landlords', 'tenants']], todo: ['To do', ['jobs', 'compliance']]};
+const pickList = {money: 'payments', props: 'properties', todo: 'jobs'}, search = {}, limit = {};
+
+async function listRows(table) {
+  const v = VIEWS[table], term = (search[table] || '').trim(), max = limit[table] || 100, dated = MONEY.includes(table);
+  const where = term ? ` WHERE ${(v.find || 'title, sub, x').split(', ').map(c => `${c} LIKE ?`).join(' OR ')}` : '', args = term ? Array(3).fill(`%${term}%`) : [];
+  const base = `${NAMES}, rows AS (${v.sql}) `;
+  const rows = await q(`${base}SELECT * FROM rows${where} ORDER BY ${v.order || 'd DESC, id DESC'} LIMIT ${max + 1}`, ...args);
+  if (!rows.length) return empty(term ? 'Nothing matches your search.' : `Nothing here yet. Tap + to ${TYPES[table].add.toLowerCase()}.`);
+  const more = rows.length > max && h`<button class="btn alt" data-act="more:${table}" style="margin-top:14px">Show more</button>`, shownRows = rows.slice(0, max);
+  if (!dated) return h`<div style="height:8px"></div>${card(shownRows.map(v.row))}${more}`;
+  const totals = Object.fromEntries((await q(`${base}SELECT substr(d,1,7) AS m, SUM(n) AS n FROM rows${where} GROUP BY 1`, ...args)).map(r => [r.m, r.n]));
+  const groups = [];
+  for (const r of shownRows) {
+    const m = r.d.slice(0, 7);
+    if (!groups.length || groups[groups.length - 1][0] !== m) groups.push([m, []]);
+    groups[groups.length - 1][1].push(r);
+  }
+  return h`${groups.map(([m, rs]) => h`<div class="sec"><span>${monthName(m)}</span><span>${money(totals[m])}</span></div>${card(rs.map(v.row))}`)}${more}`;
+}
+async function groupScreen(tab) {
+  const [title, tables] = GROUPS[tab], on = pickList[tab];
+  return {title, add: `edit:${on}:`, addLabel: TYPES[on].add, body: h`<div class="seg" role="tablist">${tables.map(t => h`<button role="tab" aria-selected="${t === on}" class="${t === on ? 'on' : ''}" data-act="list:${tab}:${t}">${VIEWS[t].label}</button>`)}</div>
+    <input class="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" data-table="${on}" value="${search[on] || ''}"><div id="rows">${await listRows(on)}</div>`};
+}
+
+/* ---------------------------------------------------------------- detail pages */
+const rowsFor = async (table, filter, id, max = 6) => q(`${NAMES}, rows AS (${VIEWS[table].sql} WHERE ${filter}) SELECT * FROM rows ORDER BY ${VIEWS[table].order || 'd DESC, id DESC'} LIMIT ${max}`, id);
+async function block(title, table, filter, id, preset, max) {
+  const rows = await rowsFor(table, filter, id, max);
+  return h`<div class="sec"><span>${title}</span><button class="link" data-act="edit:${table}:" data-preset="${JSON.stringify(preset)}">Add</button></div>${card(rows.length ? rows.map(VIEWS[table].row) : h`<div class="pad s">None recorded.</div>`)}`;
+}
+const DETAIL = {
+  async tenancies(id) {
+    const r = (await q('SELECT t.*, v.property, v.tenant, v.phone, v.charged, v.paid, v.active, v.landlord_id, n.email FROM tenancies t JOIN v_tenancy v ON v.id=t.id JOIN tenants n ON n.id=t.tenant_id WHERE t.id=?', id))[0];
+    if (!r) return null;
+    const owed = r.charged - r.paid, [text, tone] = arrears(owed);
+    const ledger = await q(`SELECT * FROM (SELECT 'charges' AS tb, id, due_date AS d, COALESCE(description,'Charge') AS x, amount AS n, 0 AS k FROM charges WHERE tenancy_id=? AND due_date<=?
+      UNION ALL SELECT 'payments', id, pay_date, 'Payment received', -amount, 1 FROM payments WHERE tenancy_id=?) ORDER BY d DESC, k DESC, id DESC LIMIT 60`, id, today(), id);
+    let bal = owed;
+    return {title: r.tenant, body: h`<div class="card pad"><div class="lab">${r.property}</div><div class="big ${tone}">${owed ? money(Math.abs(owed)) : 'Up to date'}</div>${owed !== 0 && h`<div class="s">${owed > 0 ? 'behind on rent' : 'paid ahead'}</div>`}</div>
+      <button class="btn" data-act="edit:payments:" data-preset="${JSON.stringify({tenancy_id: id, amount: owed > 0 ? owed : r.rent})}">Record rent</button>${contact(r.phone, r.email)}
+      ${card([fact('Rent', `${money(r.rent)} ${r.frequency.toLowerCase()}`), fact('Started', day(r.start_date)), fact('Ends', r.end_date ? day(r.end_date) : 'Ongoing'),
+        fact('Deposit', r.deposit ? money(r.deposit) : 'None'), r.deposit > 0 && fact('Deposit protected', r.deposit_protected ? [day(r.deposit_protected), r.deposit_scheme].filter(Boolean).join(', ') : 'Not protected', r.deposit_protected ? '' : 'bad'),
+        fact('Deposit reference', r.deposit_ref), fact('Notes', r.notes), item(`open:properties:${r.property_id}`, 'View property'), item(`open:tenants:${r.tenant_id}`, 'View tenant')])}
+      <div class="sec"><span>Rent account</span><button class="link" data-act="edit:charges:" data-preset="${JSON.stringify({tenancy_id: id})}">Add charge</button></div>
+      ${ledger.length ? card(ledger.map(l => { const at = bal; bal -= l.n; return item(`edit:${l.tb}:${l.id}`, l.x, day(l.d), l.n <= 0 && l.tb === 'payments' ? `${money(-l.n)} paid` : money(l.n), at > 0 ? `${money(at)} owed` : at < 0 ? `${money(-at)} credit` : 'clear', l.tb === 'payments' ? 'good' : ''); })) : card(h`<div class="pad s">No rent has fallen due yet.</div>`)}`};
+  },
+  async properties(id) {
+    const r = (await q(`SELECT p.*, l.name AS landlord FROM properties p JOIN landlords l ON l.id=p.landlord_id WHERE p.id=?`, id))[0];
+    return r && {title: r.address, body: h`${card([fact('Postcode', r.postcode), fact('Type', [r.ptype, r.bedrooms && count(r.bedrooms, 'bedroom', 'bedrooms')].filter(Boolean).join(', ')), fact('Notes', r.notes), item(`open:landlords:${r.landlord_id}`, r.landlord, 'Landlord')])}
+      ${await block('Tenancies', 'tenancies', 't.property_id=?', id, {property_id: id}, 20)}${await block('Certificates', 'compliance', 'c.property_id=?', id, {property_id: id}, 30)}
+      ${await block('Maintenance', 'jobs', 'j.property_id=?', id, {property_id: id}, 20)}${await block('Expenses', 'expenses', 'e.property_id=?', id, {property_id: id}, 30)}`};
+  },
+  async landlords(id) {
+    const r = (await q('SELECT l.*, v.balance FROM landlords l JOIN v_landlord_balance v ON v.id=l.id WHERE l.id=?', id))[0];
+    return r && {title: r.name, body: h`<div class="card pad"><div class="lab">${r.balance < 0 ? 'Owes you' : 'You are holding'}</div><div class="big ${r.balance < 0 ? 'bad' : ''}">${money(Math.abs(r.balance))}</div><div class="s">after your fees, expenses and past payouts</div></div>
+      <div class="pair"><button class="btn" data-act="edit:payouts:" data-preset="${JSON.stringify(r.balance > 0 ? {landlord_id: id, amount: r.balance} : {landlord_id: id})}">Record payout</button><button class="btn alt" data-act="report:statement:${id}">Statement</button></div>
+      ${contact(r.phone, r.email)}${card([fact('Management fee', `${r.fee_pct}% plus VAT`), fact('Phone', r.phone), fact('Email', r.email), fact('Address', r.address), fact('Notes', r.notes)])}
+      ${await block('Properties', 'properties', 'p.landlord_id=?', id, {landlord_id: id}, 200)}${await block('Payouts', 'payouts', 'o.landlord_id=?', id, {landlord_id: id}, 24)}`};
+  },
+  async tenants(id) {
+    const r = (await q('SELECT * FROM tenants WHERE id=?', id))[0];
+    const facts = r && [fact('Phone', r.phone), fact('Email', r.email), fact('Notes', r.notes)].filter(Boolean);
+    return r && {title: r.name, body: h`${contact(r.phone, r.email)}${facts.length > 0 && card(facts)}${await block('Tenancies', 'tenancies', 't.tenant_id=?', id, {tenant_id: id}, 20)}`};
+  },
+};
+
+/* ---------------------------------------------------------------- reports: {head, kinds, rows} */
+const REPORTS = {
+  statement: {name: 'Landlord statement', about: 'Everything in and out for one landlord', dates: 1, landlord: 'one', async run(a, b, ll) {
+    const j = 'FROM payments m JOIN tenancies t ON t.id=m.tenancy_id JOIN properties p ON p.id=t.property_id JOIN tenants tn ON tn.id=t.tenant_id WHERE p.landlord_id=?';
+    const open = ((await one(`SELECT SUM(m.amount-m.fee-m.fee_vat) ${j} AND m.pay_date<?`, ll, a)) || 0)
+      - ((await one('SELECT SUM(e.amount) FROM expenses e JOIN properties p ON p.id=e.property_id WHERE p.landlord_id=? AND e.exp_date<?', ll, a)) || 0)
+      - ((await one('SELECT SUM(amount) FROM payouts WHERE landlord_id=? AND pay_date<?', ll, a)) || 0);
+    const tx = await q(`SELECT m.pay_date AS d, 1 AS k, 'Rent received' AS x, p.address||' - '||tn.name AS y, m.amount AS i, 0 AS o ${j} AND m.pay_date BETWEEN ? AND ?
+      UNION ALL SELECT m.pay_date, 2, 'Management fee inc VAT', p.address, 0, m.fee+m.fee_vat ${j} AND m.pay_date BETWEEN ? AND ?
+      UNION ALL SELECT e.exp_date, 3, 'Expense: '||COALESCE(e.category,''), p.address||' - '||COALESCE(e.supplier,'')||' '||COALESCE(e.description,''), 0, e.amount FROM expenses e JOIN properties p ON p.id=e.property_id WHERE p.landlord_id=? AND e.exp_date BETWEEN ? AND ?
+      UNION ALL SELECT pay_date, 4, 'Paid to landlord', COALESCE(reference,''), 0, amount FROM payouts WHERE landlord_id=? AND pay_date BETWEEN ? AND ? ORDER BY 1, 2`, ll, a, b, ll, a, b, ll, a, b, ll, a, b);
+    let bal = open, i = 0, o = 0;
+    const rows = [['Opening balance', null, '', null, null, bal]];
+    for (const r of tx) { bal += r.i - r.o; i += r.i; o += r.o; rows.push([r.x, r.d, r.y, r.i || null, r.o || null, bal]); }
+    rows.push(['Closing balance (owed to landlord)', null, '', i, o, bal]);
+    return {head: ['Entry', 'Date', 'Details', 'In', 'Out', 'Balance'], kinds: 'tdtmmm', rows, noTotal: 1};
+  }},
+  income: {name: 'Income and expenditure', about: 'Rent, fees and costs for each property', dates: 1, landlord: 'any', head: ['Property', 'Landlord', 'Rent received', 'Fees inc VAT', 'Expenses', 'Net to landlord'], kinds: 'ttmmmm', args: (a, b, l) => [a, b, a, b, l, l],
+    sql: `SELECT p.address AS a, l.name AS b, COALESCE(r.rent,0) AS c, COALESCE(r.fees,0) AS d, COALESCE(x.exp,0) AS e, COALESCE(r.rent,0)-COALESCE(r.fees,0)-COALESCE(x.exp,0) AS f FROM properties p JOIN landlords l ON l.id=p.landlord_id
+      LEFT JOIN (SELECT t.property_id AS pid, SUM(m.amount) AS rent, SUM(m.fee+m.fee_vat) AS fees FROM payments m JOIN tenancies t ON t.id=m.tenancy_id WHERE m.pay_date BETWEEN ? AND ? GROUP BY 1) r ON r.pid=p.id
+      LEFT JOIN (SELECT property_id AS pid, SUM(amount) AS exp FROM expenses WHERE exp_date BETWEEN ? AND ? GROUP BY 1) x ON x.pid=p.id WHERE (? IS NULL OR l.id=?) ORDER BY p.address`},
+  arrears: {name: 'Arrears', about: 'Who is behind on rent today', head: ['Tenant', 'Property', 'Phone', 'Charged', 'Paid', 'Last payment', 'Arrears'], kinds: 'tttmmdm', args: () => [],
+    sql: 'SELECT tenant AS a, property AS b, phone AS c, charged AS d, paid AS e, (SELECT MAX(pay_date) FROM payments m WHERE m.tenancy_id=v.id) AS f, charged-paid AS g FROM v_tenancy v WHERE charged>paid ORDER BY 7 DESC'},
+  fees: {name: 'Management fees', about: 'What you earned from each landlord', dates: 1, head: ['Landlord', 'Receipts', 'Rent collected', 'Fee ex VAT', 'VAT', 'Fee inc VAT'], kinds: 'tnmmmm', args: (a, b) => [a, b],
+    sql: 'SELECT l.name AS a, COUNT(*) AS b, SUM(m.amount) AS c, SUM(m.fee) AS d, SUM(m.fee_vat) AS e, SUM(m.fee+m.fee_vat) AS f FROM payments m JOIN tenancies t ON t.id=m.tenancy_id JOIN properties p ON p.id=t.property_id JOIN landlords l ON l.id=p.landlord_id WHERE m.pay_date BETWEEN ? AND ? GROUP BY l.id ORDER BY 1'},
+  categories: {name: 'Expenses by category', about: 'Where the money goes', dates: 1, landlord: 'any', head: ['Category', 'Items', 'Of which VAT', 'Total inc VAT'], kinds: 'tnmm', args: (a, b, l) => [a, b, l, l],
+    sql: "SELECT COALESCE(e.category,'(none)') AS a, COUNT(*) AS b, SUM(e.vat) AS c, SUM(e.amount) AS d FROM expenses e JOIN properties p ON p.id=e.property_id WHERE e.exp_date BETWEEN ? AND ? AND (? IS NULL OR p.landlord_id=?) GROUP BY 1 ORDER BY 4 DESC"},
+  roll: {name: 'Rent roll', about: 'Every active tenancy and its rent', landlord: 'any', async run(a, b, l) {
+    const rows = await q('SELECT v.property, v.tenant, t.rent, t.frequency, t.start_date, t.end_date FROM tenancies t JOIN v_tenancy v ON v.id=t.id WHERE v.active AND (? IS NULL OR v.landlord_id=?) ORDER BY 1', l, l);
+    return {head: ['Property', 'Tenant', 'Rent', 'Frequency', 'Start', 'End', 'Monthly equivalent'], kinds: 'ttmtddm', skip: [2], rows: rows.map(r => [r.property, r.tenant, r.rent, r.frequency, r.start_date, r.end_date, Math.round(r.rent * PER_YEAR[r.frequency] / 12)])};
+  }},
+  deposits: {name: 'Deposit register', about: 'Deposits held and where they are protected', head: ['Tenant', 'Property', 'Scheme', 'Reference', 'Protected on', 'Status', 'Deposit'], kinds: 'ttttdtm', args: () => [],
+    sql: "SELECT v.tenant AS a, v.property AS b, t.deposit_scheme AS c, t.deposit_ref AS d, t.deposit_protected AS e, CASE WHEN t.deposit_protected IS NULL THEN 'Not protected' ELSE 'Protected' END AS f, t.deposit AS g FROM tenancies t JOIN v_tenancy v ON v.id=t.id WHERE t.deposit>0 AND v.active ORDER BY 2"},
+};
+async function runReport(key, a, b, ll) {
+  const r = REPORTS[key];
+  if (r.run) return r.run(a, b, ll);
+  const n = r.head.length, rows = await q(r.sql, ...r.args(a, b, ll));
+  return {head: r.head, kinds: r.kinds, rows: rows.map(x => [...Array(n)].map((_, i) => x['abcdefg'[i]]))};
+}
+const cell = (k, v) => v === null || v === undefined || v === '' ? '' : k === 'm' ? money(v) : k === 'd' ? day(v) : String(v);
+const csvCell = (k, v) => {
+  if (v === null || v === undefined) return '';
+  if (k === 'm') return plain(v);
+  if (k === 'd') return v.split('-').reverse().join('/');
+  let s = String(v);
+  if (k === 't' && /^[=+\-@]/.test(s)) s = "'" + s;       // stops spreadsheets treating text as a formula
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const PERIODS = ['This month', 'Last month', 'This tax year', 'Last tax year', 'All dates'];
+let lastReport = null;
+async function reportScreen(s) {
+  const r = REPORTS[s.key], lls = r.landlord ? await q(LISTS.landlord) : [];
+  if (r.landlord === 'one' && !s.landlord && lls.length) s.landlord = lls[0].id;
+  s.period = s.period || 'This tax year';
+  const [a, b] = r.dates ? period(s.period) : period('All dates');
+  const ready = r.landlord !== 'one' || s.landlord, d = ready ? await runReport(s.key, a, b, s.landlord || null) : {rows: [], head: [], kinds: ''};
+  lastReport = {...d, name: r.name};
+  const n = d.head.length - 1, sum = i => d.rows.reduce((t, x) => t + (x[i] || 0), 0);
+  return {title: r.name, body: h`${(r.dates || r.landlord) && h`<div class="card">${r.landlord && h`<label class="f"><span>Landlord</span><select data-report="landlord">${r.landlord === 'any' && h`<option value="">All landlords</option>`}${lls.map(l => h`<option value="${l.id}"${l.id === s.landlord ? h` selected` : ''}>${l.label}</option>`)}</select></label>`}
+      ${r.dates && h`<label class="f"><span>Period</span><select data-report="period">${PERIODS.map(p => h`<option${p === s.period ? h` selected` : ''}>${p}</option>`)}</select></label>`}</div>`}
+    ${d.rows.length ? h`${!d.noTotal && h`<div class="card pad"><b>Total</b>${[...d.kinds].map((k, i) => k === 'm' && !(d.skip || []).includes(i) && h`<div class="kv"><span>${d.head[i]}</span><span>${money(sum(i))}</span></div>`)}</div>`}
+      ${card(d.rows.map(x => h`<div class="item"><div class="t"><div style="display:flex;justify-content:space-between;gap:12px"><b>${x[0]}</b><b class="r">${cell(d.kinds[n], x[n])}</b></div>${x.slice(1, n).map((v, i) => cell(d.kinds[i + 1], v) && h`<div class="kv"><span>${d.head[i + 1]}</span><span>${cell(d.kinds[i + 1], v)}</span></div>`)}</div></div>`))}
+      <button class="btn" data-act="csv">Share as spreadsheet (CSV)</button>` : empty('Nothing to report for this selection.')}`};
+}
+
+/* ---------------------------------------------------------------- more: reports, settings, data */
+async function moreScreen() {
+  const undo = await call('canUndoImport'), last = await setting('last_backup', null);
+  return {title: 'More', body: h`<div class="sec"><span>Reports</span></div>${card(Object.entries(REPORTS).map(([k, r]) => item(`report:${k}`, r.name, r.about)))}
+    <div class="sec"><span>Your data</span></div>${card([item('backup', 'Save a backup', last ? `Last saved ${day(last)}` : 'Not backed up yet'), item('import', 'Import from the Mac app or a backup', 'Replaces the records on this phone'), undo && item('undo', 'Undo the last import', 'Goes back to the records you had before')])}
+    <div class="sec"><span>Settings</span></div>${card([item('settings', 'Agency name and VAT rate', [await setting('agency', ''), `VAT ${+(await setting('fee_vat_pct', '20'))}%`].filter(Boolean).join(', '))])}
+    <p class="s" style="padding:0 4px;line-height:1.45">Your records are stored only on this phone, inside this app, and are never sent anywhere. <b>Removing the app from your Home Screen deletes them</b>, so save a backup every week. Check balances against your bank statements before paying landlords.</p>`};
+}
+async function backup() {
+  const done = await call('shareBackup', {name: `lettings-backup-${today()}.db`});
+  if (!done) return;
+  await setSetting('last_backup', today());
+  toast('Backup shared');
+  await render();
+}
+async function importData() {
+  const found = await call('chooseImport');
+  if (!found) return;
+  const c = found.counts;
+  const pick = await ask('Import these records?', `${count(c.landlords, 'landlord', 'landlords')}, ${count(c.properties, 'property', 'properties')}, ${count(c.tenants, 'tenant', 'tenants')}, ${count(c.tenancies, 'tenancy', 'tenancies')}, ${count(c.payments, 'rent payment', 'rent payments')} and ${count(c.expenses, 'expense', 'expenses')}.${found.latestPayment ? ` Latest payment: ${day(found.latestPayment)}.` : ''} They will replace everything now in this app.`, ['Replace and import']);
+  if (pick !== 0) return;
+  await call('commitImport');
+  await generateCharges();
+  stack = [{tab: 'home'}];
+  await push({view: 'imported'});
+}
+async function importedScreen() {
+  const s = await summary(), rows = [];
+  for (const t of Object.keys(TYPES)) rows.push(fact({jobs: 'Maintenance jobs', compliance: 'Certificates', payments: 'Rent payments', charges: 'Rent charges', payouts: 'Landlord payouts'}[t] || t[0].toUpperCase() + t.slice(1), String(await one(`SELECT COUNT(*) FROM ${t}`))));
+  return {title: 'Import complete', body: h`<p class="s" style="margin:0 4px 14px;line-height:1.45">Compare these with the Mac app's dashboard. They should match exactly.</p>
+    ${card([fact('Rent arrears', money(s.behind.total)), fact('Held for landlords', money(s.held.total)), fact('Properties let', `${s.let} of ${s.total}`)])}<div class="sec"><span>Records now on this phone</span></div>${card(rows)}
+    <button class="btn" data-act="tab:home">Go to the dashboard</button><p class="s" style="padding:0 4px;line-height:1.45">From now on, enter records only here. The two apps don't update each other. If something looks wrong, More has an option to undo this import.</p>`};
+}
+async function demo() {
+  const t = today(), d = n => addDays(t, n);
+  await run([["INSERT INTO landlords(id,name,phone,email,fee_pct) VALUES(1,'A. Patel','01536 555010','patel@example.com',10),(2,'Greenfield Estates Ltd','01536 555020',NULL,8)"],
+    ["INSERT INTO properties(id,landlord_id,address,postcode,ptype,bedrooms) VALUES(1,1,'12 Rockingham Road','NN17 1AE','House',3),(2,1,'Flat 4, 3 George Street','NN17 1QB','Flat',1),(3,2,'8 Oakley Road','NN18 8LH','House',2)"],
+    ["INSERT INTO tenants(id,name,phone) VALUES(1,'Sarah Jones','07700 900111'),(2,'Tom Baker','07700 900222')"],
+    ["INSERT INTO tenancies(id,property_id,tenant_id,start_date,rent,frequency,deposit,deposit_scheme,deposit_protected) VALUES(1,1,1,?,95000,'Monthly',109500,'DPS',?)", d(-200), d(-195)],
+    ["INSERT INTO tenancies(id,property_id,tenant_id,start_date,end_date,rent,frequency,deposit) VALUES(2,3,2,?,?,72500,'Monthly',83500)", d(-70), d(295)]]);
+  for (let n = 0; n < 7; n++) await save('payments', {tenancy_id: 1, pay_date: addPeriod(d(-200), 'Monthly', n), amount: 95000, method: 'Standing order'});
+  await save('payments', {tenancy_id: 2, pay_date: d(-70), amount: 72500, method: 'Bank transfer'});
+  await run([["INSERT INTO expenses(property_id,exp_date,category,supplier,description,amount,vat) VALUES(1,?,'Repairs & maintenance','Corby Plumbing','Boiler repair',18000,3000),(3,?,'Cleaning','Shine & Co','End of tenancy clean',9600,1600)", d(-40), d(-75)],
+    ["INSERT INTO payouts(landlord_id,pay_date,amount,reference) VALUES(1,?,400000,'BACS')", d(-30)],
+    ["INSERT INTO compliance(property_id,ctype,issued,expires) VALUES(1,'Gas Safety (CP12)',?,?),(3,'EPC',?,?)", d(-340), d(25), d(-3700), d(-50)],
+    ["INSERT INTO jobs(property_id,reported,description,priority,status) VALUES(2,?,'Leaking kitchen tap','Normal','Open')", d(-3)]]);
+  await generateCharges();
+  await render();
+}
+
+/* ---------------------------------------------------------------- navigation */
+let stack = [{tab: 'home'}], drawing = 0, generatedOn = '';
+const TABS = [['home', 'Home'], ['money', 'Money'], ['props', 'Portfolio'], ['todo', 'To do'], ['more', 'More']];
+const keep = () => { stack[stack.length - 1].y = $('#main').scrollTop; };
+const push = s => { keep(); stack.push(s); return render(); };
+
+async function render() {
+  const turn = ++drawing, s = stack[stack.length - 1], root = stack[0].tab, y = s.y || 0;
+  let v = s.view === 'detail' ? await DETAIL[s.table](s.id) : s.view === 'report' ? await reportScreen(s) : s.view === 'imported' ? await importedScreen()
+    : s.view === 'alerts' ? {title: 'Needs attention', body: card((await alerts()).map(alertRow))} : root === 'home' ? await homeScreen() : root === 'more' ? await moreScreen() : await groupScreen(root);
+  const urgent = await one(`SELECT (SELECT COUNT(*) FROM jobs WHERE COALESCE(status,'')<>'Completed')+(SELECT COUNT(*) FROM compliance c WHERE ${CERT} IN ('Expired','Due soon'))`);
+  if (turn !== drawing) return;                           // a newer screen was requested meanwhile
+  if (!v) { stack.pop(); return render(); }
+  const deep = stack.length > 1;
+  $('#head').innerHTML = h`${deep && h`<button class="back" data-act="back">‹ Back</button>`}<div class="row ${deep ? 'small' : ''}"><h1>${v.title}</h1>${s.view === 'detail' && h`<button class="link back" data-act="edit:${s.table}:${s.id}" style="padding:0 0 0 12px">Edit</button>`}
+    ${v.add && h`<button class="round" data-act="${v.add}" aria-label="${v.addLabel || 'Add'}">${icon('plus')}</button>`}</div>${v.sub && h`<div class="s">${v.sub}</div>`}`.s;
+  $('#main').innerHTML = v.body.s;
+  $('#main').scrollTop = y;
+  $('#tabs').innerHTML = h`${TABS.map(([k, name]) => h`<button data-act="tab:${k}" class="${k === root ? 'on' : ''}" ${k === root ? h`aria-current="page"` : ''}>${icon(k)}${name}${k === 'todo' && urgent > 0 && h`<span class="dot">${urgent}</span>`}</button>`)}`.s;
+}
+
+const ACT = {
+  tab: k => { stack = [{tab: k}]; return render(); },
+  back: () => { stack.pop(); return render(); },
+  list: (tab, table) => { pickList[tab] = table; stack = [{tab}]; return render(); },
+  more: async table => { limit[table] = (limit[table] || 100) + 200; keep(); $('#rows').innerHTML = (await listRows(table)).toString(); },
+  open: (table, id) => push({view: 'detail', table, id: +id}),
+  report: (key, id) => push({view: 'report', key, landlord: typeof id === 'string' ? +id : null}),
+  push: view => push({view}),
+  edit: (table, id, el) => { keep(); return edit(table, id ? +id : null, el.dataset.preset ? JSON.parse(el.dataset.preset) : {}); },
+  quick: async () => { const t = ['payments', 'expenses', 'payouts', 'jobs']; const i = await ask('', '', t.map(k => TYPES[k].add)); if (i !== null) return edit(t[i]); },
+  month: i => { $('#read').textContent = monthText(chart[+i]); },
+  import: importData, backup, demo,
+  undo: async () => { if (await ask('Undo the last import?', 'Anything you entered since that import will be lost.', ['!Undo import']) === 0) { await call('undoImport'); await generateCharges(); toast('Import undone'); await render(); } },
+  settings: async () => form('Settings', [['agency', 'Agency name', 'text'], ['fee_vat_pct', 'VAT on your fees (%)', 'num', 0, 1]], {id: 1, agency: await setting('agency', ''), fee_vat_pct: +(await setting('fee_vat_pct', '20'))},
+    async v => { await setSetting('agency', v.agency || ''); await setSetting('fee_vat_pct', v.fee_vat_pct); toast('Saved. New payments will use this VAT rate.'); await render(); }),
+  csv: () => call('shareText', {name: `${lastReport.name} ${today()}.csv`, text: '\ufeff' + [lastReport.head.join(','), ...lastReport.rows.map(r => r.map((v, i) => csvCell(lastReport.kinds[i], v)).join(','))].join('\r\n')}),
+};
+$('#app').addEventListener('click', guard(async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act.startsWith('link:')) return call('openLink', {url: act.slice(5)});
+  const [name, ...args] = act.split(':');
+  return ACT[name](...args, el);
+}));
+$('#app').addEventListener('input', guard(async e => {
+  const t = e.target.dataset.table;
+  if (!t) return;
+  search[t] = e.target.value;
+  limit[t] = 100;
+  const rows = await listRows(t);
+  if (search[t] === e.target.value && $('#rows')) $('#rows').innerHTML = rows.toString();
+}));
+$('#app').addEventListener('change', guard(async e => {
+  const s = stack[stack.length - 1], r = e.target.dataset.report;
+  if (r === 'landlord') s.landlord = +e.target.value || null;
+  if (r === 'period') s.period = e.target.value;
+  if (r) return render();
+}));
+/* Rent falls due while the app is closed, so catch up whenever the day has changed. */
+const refresh = guard(async () => {
+  if (generatedOn === today()) return;
+  await generateCharges();
+  generatedOn = today();
+  if (!$('.shade')) await render();
+});
+/* Keep forms above the on-screen keyboard. */
+const fit = () => {
+  const v = window.visualViewport;
+  document.documentElement.style.setProperty('--vh', v.height + 'px');
+  document.documentElement.style.setProperty('--vtop', v.offsetTop + 'px');
+};
+window.visualViewport.addEventListener('resize', fit);
+window.visualViewport.addEventListener('scroll', fit);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && generatedOn) refresh(); });
+const installScreen = () => {
+  $('#tabs').remove();
+  $('#head').innerHTML = '<div class="row"><h1>Lettings Manager</h1></div>';
+  $('#main').innerHTML = h`<div class="card pad"><b>Add this app to your Home Screen</b><p class="s" style="margin:6px 0 0;line-height:1.5">It keeps your records on this phone and works without a connection.</p></div>
+    ${card([['1', 'Tap the Share button in Safari', 'If you can\'t see it, tap the ••• button first'], ['2', 'Choose Add to Home Screen', 'You may need to scroll down or tap View More'], ['3', 'Leave Open as Web App on, if shown, then tap Add', ''], ['4', 'Open Lettings from your Home Screen', 'Do this once while online']].map(([n, t, d]) => h`<div class="item"><b class="link">${n}</b><div class="t"><div>${t}</div>${d && h`<div class="s">${d}</div>`}</div></div>`))}
+    <p class="s" style="padding:0 4px;line-height:1.45">Always open it from the icon. Safari and the Home Screen app keep separate records.</p>`.s;
+};
+if ('serviceWorker' in navigator) {
+  const first = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { if (first && navigator.standalone !== false) toast('Ready to use offline'); }).catch(() => {});
+}
+if (navigator.standalone === false) installScreen();      // iPhone Safari, not opened from the icon
+else (async () => {
+  try { await generateCharges(); generatedOn = today(); await render(); }
+  catch (e) { $('#main').innerHTML = h`<div class="empty"><b>Your records could not be opened</b><p style="margin-top:8px">${e.message}</p></div>`.s; }
+})();
+</script>
+</body>
+</html>
